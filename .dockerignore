@@ -1,0 +1,17 @@
+# Not needed inside the image
+.git
+.gitignore
+.vscode
+.idea
+documentation/
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Built inside the image, never copied from the host
+.venv
+**/__pycache__
+**/*.py[cod]
+
+# Local SQLite database
+database.db
