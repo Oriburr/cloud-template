@@ -15,3 +15,7 @@ docker-compose.yml
 
 # Local SQLite database
 database.db
+
+# Secrets: passed as environment variables at runtime, never baked in
+.env
+.env.*

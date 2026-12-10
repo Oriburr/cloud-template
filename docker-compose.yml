@@ -1,0 +1,50 @@
+name: users-api
+
+services:
+  api:
+    build: .
+    image: users-api:4.2
+    ports:
+      - "8000:8000"   # the only port published to the host
+    environment:
+      PROD: "true"
+      DB_HOST: db     # service name, resolved by Docker's internal DNS
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:?set DB_NAME in .env}
+      DB_USER: ${DB_USER:?set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres accepts connections
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:18.1-alpine3.23
+    environment:
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env}
+      POSTGRES_USER: ${DB_USER:?set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/18/docker,
+      # so the volume goes on /var/lib/postgresql (not .../data).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - backend      # no published ports: only the API can reach it
+    restart: unless-stopped
+
+networks:
+  frontend: {}
+  backend:
+    internal: true   # no access to or from outside Docker
+
+volumes:
+  pgdata: {}

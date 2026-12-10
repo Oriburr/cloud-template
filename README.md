@@ -39,6 +39,24 @@ uv run fastapi run
 
 3. Access the API docs at `http://localhost:8000/docs`
 
+## Running with Docker Compose (API + PostgreSQL)
+
+1. Create the `.env` file with the database credentials (it is git-ignored):
+
+```sh
+cp .env.example .env   # then change DB_PASSWORD
+```
+
+2. Build and start both services:
+
+```sh
+docker compose up -d --build
+```
+
+3. Access the API docs at `http://localhost:8000/docs`
+
+`docker compose down` removes the containers but keeps the `pgdata` volume, so the users persist.
+
 
 # Files and submission
 
